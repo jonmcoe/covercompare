@@ -45,7 +45,8 @@ papers:
     format: broadsheet
     sources:
       - source: kiosko
-        slug: wsj                        # TODO: kiosko unreliable since ~Jul 2026; WSJ not on frontpages/freedomforum; need pressreader CID or other source
+        slug: wsj                        # stale since ~Jul 2026; WSJ not on frontpages/freedomforum/pressreader
+      - source: wsj_thumbnail            # last resort: 220x254px public thumbnail from wsj.com/digital-print-edition; very small but current
   usatoday:
     name: "USA Today"
     format: broadsheet

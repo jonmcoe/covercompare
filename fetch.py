@@ -197,6 +197,21 @@ def _fetch_pressreader(cid, papername, d, issue_suffix='00000000001001'):
     return _save_image(url, papername, date=d)
 
 
+def _fetch_wsj_thumbnail(papername, d):
+    """Fetch WSJ front page from the publicly accessible thumbnail on wsj.com.
+
+    WSJ is not on frontpages, freedomforum, or PressReader (hard paywall).
+    The full-size WSJ_A1.jpg requires a subscription; only the thumbnail is public.
+    Image is very small (220x254px) — usable as last resort only.
+
+    URL: https://www.wsj.com/public/resources/documents/WSJ_A1_thumbnail.jpg
+    No date in URL — always serves today's edition.
+    """
+    d = d or datetime.date.today()
+    url = 'https://www.wsj.com/public/resources/documents/WSJ_A1_thumbnail.jpg'
+    return _save_image(url, papername, date=d)
+
+
 def _fetch_source(source_cfg, papername, d):
     """Dispatch a single source config entry to the appropriate fetcher."""
     source = source_cfg['source']
@@ -208,6 +223,8 @@ def _fetch_source(source_cfg, papername, d):
         return _fetch_kiosko(source_cfg['slug'], papername, d, region=source_cfg.get('region', 'us'))
     elif source == 'nypost_scrape':
         return _fetch_nypost_scrape(papername, d)
+    elif source == 'wsj_thumbnail':
+        return _fetch_wsj_thumbnail(papername, d)
     elif source == 'pressreader':
         return _fetch_pressreader(source_cfg['cid'], papername, d, issue_suffix=source_cfg.get('issue_suffix', '00000000001001'))
     elif source == 'pagesuite':
