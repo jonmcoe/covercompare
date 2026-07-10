@@ -45,7 +45,7 @@ papers:
     format: broadsheet
     sources:
       - source: kiosko
-        slug: wsj                        # 750px; page date used (WSJ skips Sundays)
+        slug: wsj                        # TODO: kiosko unreliable since ~Jul 2026; WSJ not on frontpages/freedomforum; need pressreader CID or other source
   usatoday:
     name: "USA Today"
     format: broadsheet
@@ -86,8 +86,10 @@ papers:
     name: "Philadelphia Inquirer"
     format: broadsheet
     sources:
+      - source: frontpages
+        slug: the-philadelphia-inquirer
       - source: kiosko
-        slug: philadelphia_inquirer
+        slug: philadelphia_inquirer        # fallback; kiosko has been unreliable since ~Jul 2026
   albany-times-union:
     name: "Albany Times Union"
     format: broadsheet
@@ -252,19 +254,23 @@ papers:
     sources:
       - source: kiosko
         slug: vocero
-        region: pr
+        region: pr                        # TODO: kiosko unreliable since ~Jul 2026; not on frontpages; need pressreader CID
   el-diario-ny:
     name: "El Diario NY"
     format: tabloid
     sources:
+      - source: frontpages
+        slug: el-diario-ny
       - source: kiosko
-        slug: eldiario
+        slug: eldiario                     # fallback; kiosko has been unreliable since ~Jul 2026
   la-opinion:
     name: "La Opinión"
     format: tabloid
     sources:
+      - source: frontpages
+        slug: la-opinion
       - source: kiosko
-        slug: laopinion
+        slug: laopinion                    # fallback; kiosko has been unreliable since ~Jul 2026
   el-nuevo-herald:
     name: "El Nuevo Herald"
     format: broadsheet
