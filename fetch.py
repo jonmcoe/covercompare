@@ -5,6 +5,7 @@ import io
 import os
 import re
 import requests
+from urllib.parse import urljoin
 from PIL import Image, ImageOps
 from zoneinfo import ZoneInfo
 
@@ -66,7 +67,8 @@ def _fetch_frontpages(slug, papername, d):
     actual_date = _parse_frontpages_date(r.text) or (d or datetime.date.today())
     m = re.search(r"atob\('([A-Za-z0-9+/=]+)'\)", r.text)
     path = base64.b64decode(m.group(1)).decode('utf-8')
-    full_url = 'https://www.frontpages.com' + path
+    # Decoded value was once a site-relative path; now an absolute CDN URL (img.giornalone.it)
+    full_url = urljoin('https://www.frontpages.com/', path)
     needs_mirror = bool(re.search(r'id="giornale-img"[^>]*class="[^"]*rttx', r.text) or
                         re.search(r'class="[^"]*rttx[^"]*"[^>]*id="giornale-img"', r.text))
     return _save_image(full_url, papername, date=actual_date, mirror=needs_mirror)
