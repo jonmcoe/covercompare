@@ -191,7 +191,7 @@ def _fetch_pressreader(cid, papername, d, issue_suffix='00000000001001'):
 
     Known CIDs:
       3863 — El Nuevo Día (Puerto Rico)     suffix: 00000000001001 (default)
-      2023 — El Nuevo Herald (Miami)        suffix: 00000051001001
+      2023 — El Nuevo Herald (Miami)        suffix: 00000051001001  (404'd on 2026-12-23 — unverified since)
     """
     d = d or datetime.date.today()
     issue = f'{cid}{d.strftime("%Y%m%d")}{issue_suffix}'

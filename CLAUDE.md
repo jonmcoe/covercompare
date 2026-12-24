@@ -68,6 +68,7 @@ my-paper:
 - Note: og:image/JSON-LD on these pages contains a *truncated* slug that 404s; the real one is only in the script tag
 - Updates ~01:00–06:00 ET for major papers; `dateModified` in JSON-LD is in CET (shifts to CEST after late March European DST)
 - Newsday edge case: frontpages labels Newsday's edition with the *next* calendar day
+- The decoded `atob()` value has changed shape before: originally a site-relative path, as of Dec 2026 an absolute URL on `img.giornalone.it` (fetch uses `urljoin` to handle both). Since most papers' primary source is frontpages, a scheme change breaks many papers at once — papers with no fallback (USA Today, Daily News) fail outright
 
 **`freedomforum` source** — 700px wide JPEG, ~19+ US dailies confirmed, direct CDN URL (no scraping)
 - Browse index: https://www.freedomforum.org/todaysfrontpages/?tfp_display=gallery&tfp_region=USA&tfp_sort_by=state&tfp_state_letter=N (note: the website rate-limits bots but the CDN at `cdn.freedomforum.org` does not)

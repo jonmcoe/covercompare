@@ -281,6 +281,8 @@ papers:
       - source: pressreader
         cid: 2023
         issue_suffix: "00000051001001"     # CID found via Network tab on pressreader.com/usa/el-nuevo-herald
+        # NOTE (2026-12-23): returned 404 for today's issue — unclear if not yet published or suffix/CID changed.
+        # Fallback may be dead; frontpages was working so not investigated.
 
 default: [newsday, nypost]
 
