@@ -1,6 +1,7 @@
 import base64
 import datetime
 import email.utils  # parsedate_to_datetime is stdlib's de facto HTTP date parser
+import hashlib
 import io
 import os
 import re
@@ -12,13 +13,23 @@ from zoneinfo import ZoneInfo
 
 _DOWNLOADS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'downloads')
 
+# MD5s of known placeholder images served with a 200 instead of the real cover.
+# Rejecting them raises, so fetch_paper() falls through to the next source
+# instead of caching junk.
+_PLACEHOLDER_MD5S = {
+    '1407e13187c4d2f47f857a8b6a26a6bc',  # giornalone.it hotlink banner ("immagine su www.giornalone.it")
+}
 
-def _save_image(url, papername, date=None, mirror=False):
+
+def _save_image(url, papername, date=None, mirror=False, referer=None):
     os.makedirs(_DOWNLOADS_DIR, exist_ok=True)
-    image_res = requests.get(url, headers={
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
-    })
+    headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'}
+    if referer:
+        headers['Referer'] = referer
+    image_res = requests.get(url, headers=headers)
     image_res.raise_for_status()
+    if hashlib.md5(image_res.content).hexdigest() in _PLACEHOLDER_MD5S:
+        raise ValueError(f'placeholder image served for {url}')
     ext = os.path.splitext(url.split('?')[0])[1]
     if ext.lower() not in ('.jpg', '.jpeg', '.png', '.webp', '.gif'):
         ext = '.jpg'
@@ -61,7 +72,8 @@ def _fetch_frontpages(slug, papername, d):
     Find a paper's slug at https://www.frontpages.com/<slug>/
     e.g. 'daily-news', 'new-york-post', 'newsday'
     """
-    r = requests.get(f'https://www.frontpages.com/{slug}/', headers={
+    page_url = f'https://www.frontpages.com/{slug}/'
+    r = requests.get(page_url, headers={
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
     })
     actual_date = _parse_frontpages_date(r.text) or (d or datetime.date.today())
@@ -71,7 +83,9 @@ def _fetch_frontpages(slug, papername, d):
     full_url = urljoin('https://www.frontpages.com/', path)
     needs_mirror = bool(re.search(r'id="giornale-img"[^>]*class="[^"]*rttx', r.text) or
                         re.search(r'class="[^"]*rttx[^"]*"[^>]*id="giornale-img"', r.text))
-    return _save_image(full_url, papername, date=actual_date, mirror=needs_mirror)
+    # img.giornalone.it hotlink-protects: without a frontpages Referer it returns
+    # a 200 with a generic "immagine su www.giornalone.it" banner instead of the cover
+    return _save_image(full_url, papername, date=actual_date, mirror=needs_mirror, referer=page_url)
 
 
 def _fetch_freedomforum(code, papername, d):
